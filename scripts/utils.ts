@@ -16,7 +16,10 @@ export async function getSuperadminContext(app: INestApplicationContext): Promis
     const superAdminUser = await app
         .get(TransactionalConnection)
         .rawConnection.getRepository(User)
-        .findOneOrFail({ where: { identifier: superadminCredentials.identifier } });
+        .findOneOrFail({
+            where: { identifier: superadminCredentials.identifier },
+            relations: { roles: { channels: true } },
+        });
     return app.get(RequestContextService).create({
         apiType: 'admin',
         user: superAdminUser,

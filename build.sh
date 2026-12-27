@@ -11,8 +11,3 @@ echo '>> Compiling react dashboard'
 bunx vite build
 set +e
 
-echo '>> Copying files'
-mkdir -p dist/static/email
-
-cp -r static/email/templates dist/static/email/
-

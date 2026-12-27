@@ -13,34 +13,41 @@
         "migration:generate": "ts-node --transpile-only migration.ts generate",
         "migration:run": "ts-node --transpile-only migration.ts run",
         "migration:revert": "ts-node --transpile-only migration.ts revert",
-        "prepare": "husky install",
+        "prepare": "husky || true",
         "format": "prettier --write --ignore-unknown",
         "codegen": "graphql-codegen --config codegen.ts",
         "seed": "ts-node --transpile-only ./scripts/seed.ts"
     },
     "dependencies": {
-        "@aws-sdk/client-s3": "^3.1045.0",
-        "@aws-sdk/lib-storage": "^3.1045.0",
-        "@types/react": "^19.2.14",
-        "@vendure/asset-server-plugin": "3.6.3",
-        "@vendure/core": "3.6.3",
-        "@vendure/dashboard": "^3.6.3",
-        "@vendure/email-plugin": "3.6.3",
-        "@vendure/graphiql-plugin": "3.6.3",
-        "dotenv": "17.4.2",
-        "pg": "8.20.0"
+        "@aws-sdk/client-s3": "^3.1197.0",
+        "@aws-sdk/lib-storage": "^3.1197.0",
+        "@types/react": "^19.3.4",
+        "@vendure/asset-server-plugin": "3.9.0",
+        "@vendure/core": "3.9.0",
+        "@vendure/dashboard": "3.9.0",
+        "@vendure/email-plugin": "3.9.0",
+        "@vendure/graphiql-plugin": "3.9.0",
+        "dotenv": "18.0.10",
+        "pg": "8.23.1"
     },
     "devDependencies": {
-        "@commitlint/cli": "^21.0.0",
-        "@commitlint/config-conventional": "^21.0.0",
-        "@graphql-codegen/cli": "^7.0.0",
-        "@vendure/cli": "3.6.3",
-        "concurrently": "^9.2.1",
+        "@commitlint/cli": "^21.3.0",
+        "@commitlint/config-conventional": "^21.3.0",
+        "@graphql-codegen/cli": "^8.0.0",
+        "@graphql-codegen/typed-document-node": "^8.0.0",
+        "@graphql-codegen/typescript": "^7.0.2",
+        "@graphql-codegen/typescript-operations": "^7.0.5",
+        "@types/node": "^24.19.5",
+        "@vendure/cli": "3.9.0",
+        "commander": "^15.1.0",
+        "concurrently": "^10.1.0",
         "husky": "^9.1.7",
-        "lint-staged": "^17.0.3",
-        "prettier": "^3.8.3",
+        "lint-staged": "^17.7.1",
+        "prettier": "^3.10.3",
+        "ts-node": "^10.9.2",
         "ts-node-dev": "^2.0.0",
-        "typescript": "5.9.3"
+        "typescript": "6.0.3",
+        "vite": "^7.3.1"
     },
     "lint-staged": {
         "**/*": [
@@ -48,6 +55,6 @@
         ]
     },
     "overrides": {
-        "graphql": "16.11.0"
+        "graphql": "16.15.0"
     }
 }
