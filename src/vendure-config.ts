@@ -21,12 +21,31 @@ const IS_EMAIL_DEV = process.env.EMAIL_ENV === 'dev';
 const IS_ASSET_LOCAL = process.env.ASSET_ENV === 'local';
 const serverPort = +String(process.env.PORT) || 3000;
 
+/**
+ * Browser origins allowed to make credentialed requests to the Shop and Admin APIs.
+ * Dev reflects any origin; otherwise only the comma-separated CORS_ORIGINS are allowed.
+ */
+function getCorsOrigins(): boolean | string[] {
+    if (IS_DEV) {
+        return true;
+    }
+    const configuredOrigins = process.env.CORS_ORIGINS ?? '';
+    return configuredOrigins
+        .split(',')
+        .map(origin => origin.trim())
+        .filter(Boolean);
+}
+
 export const config: VendureConfig = {
     apiOptions: {
         port: serverPort,
         adminApiPath: 'admin-api',
         shopApiPath: 'shop-api',
         trustProxy: IS_DEV ? false : 1,
+        cors: {
+            origin: getCorsOrigins(),
+            credentials: true,
+        },
     },
     authOptions: {
         tokenMethod: ['bearer', 'cookie'],

@@ -10,6 +10,7 @@ declare global {
             ASSET_ENV: string;
 
             PORT: string;
+            CORS_ORIGINS?: string;
 
             COOKIE_SECRET: string;
             SUPERADMIN_USERNAME: string;
