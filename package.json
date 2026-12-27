@@ -19,16 +19,16 @@
         "seed": "ts-node --transpile-only ./scripts/seed.ts"
     },
     "dependencies": {
-        "@aws-sdk/client-s3": "^3.1045.0",
-        "@aws-sdk/lib-storage": "^3.1045.0",
-        "@types/react": "^19.2.14",
+        "@aws-sdk/client-s3": "^3.1197.0",
+        "@aws-sdk/lib-storage": "^3.1197.0",
+        "@types/react": "^19.3.4",
         "@vendure/asset-server-plugin": "3.9.0",
         "@vendure/core": "3.9.0",
         "@vendure/dashboard": "3.9.0",
         "@vendure/email-plugin": "3.9.0",
         "@vendure/graphiql-plugin": "3.9.0",
-        "dotenv": "17.4.2",
-        "pg": "8.20.0"
+        "dotenv": "18.0.10",
+        "pg": "8.23.1"
     },
     "devDependencies": {
         "@commitlint/cli": "^21.0.0",
