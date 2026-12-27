@@ -13,7 +13,7 @@
         "migration:generate": "ts-node --transpile-only migration.ts generate",
         "migration:run": "ts-node --transpile-only migration.ts run",
         "migration:revert": "ts-node --transpile-only migration.ts revert",
-        "prepare": "husky install",
+        "prepare": "husky",
         "format": "prettier --write --ignore-unknown",
         "codegen": "graphql-codegen --config codegen.ts",
         "seed": "ts-node --transpile-only ./scripts/seed.ts"
