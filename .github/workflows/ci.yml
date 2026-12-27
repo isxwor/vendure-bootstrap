@@ -1,0 +1,106 @@
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    build-and-migrate:
+        name: Typecheck, build and migrations
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        services:
+            postgres:
+                image: postgres:16-alpine
+                env:
+                    POSTGRES_DB: vendure_bootstrap
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        env:
+            APP_ENV: dev
+            EMAIL_ENV: dev
+            ASSET_ENV: local
+            PORT: 3000
+            COOKIE_SECRET: ci-cookie-secret
+            SUPERADMIN_USERNAME: superadmin
+            SUPERADMIN_PASSWORD: superadmin
+            DB_HOST: 127.0.0.1
+            DB_PORT: 5432
+            DB_NAME: vendure_bootstrap
+            DB_USERNAME: postgres
+            DB_PASSWORD: postgres
+            DB_SCHEMA: public
+            VENDURE_API_HOST: http://localhost
+            VENDURE_DISABLE_TELEMETRY: true
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: oven-sh/setup-bun@v2
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+
+            - uses: actions/cache@v4
+              with:
+                  path: ~/.bun/install/cache
+                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+                  restore-keys: bun-${{ runner.os }}-
+
+            - name: Install dependencies
+              run: bun install --frozen-lockfile
+
+            - name: Check formatting
+              run: bunx prettier --check src scripts migration.ts codegen.ts package.json tsconfig.json tsconfig.dashboard.json
+
+            - name: Typecheck
+              run: bunx tsc --noEmit -p tsconfig.json
+
+            - name: Build
+              run: bun run build
+
+            - name: Run migrations
+              run: bun run migration:run
+
+            - name: Seed sample data
+              run: bun run seed
+
+            - name: Revert and re-apply the latest migration
+              run: |
+                  bun run migration:revert
+                  bun run migration:run
+
+            - name: Check schema matches the entities
+              run: |
+                  bunx vendure migrate --generate schema-drift --config src/vendure-config.ts --output-dir src/migrations
+                  if [ -n "$(git status --porcelain src/migrations)" ]; then
+                    echo "Entities and migrations differ; generate a migration."
+                    git status --porcelain src/migrations
+                    exit 1
+                  fi
+
+            - name: Start server and query the APIs
+              run: |
+                  node ./dist/src/index.js > server.log 2>&1 &
+                  for attempt in $(seq 1 60); do
+                    curl -sf -o /dev/null http://localhost:3000/health && break
+                    sleep 2
+                  done
+                  curl -sf http://localhost:3000/shop-api -H 'content-type: application/json' \
+                    -d '{"query":"{ products(options:{take:1}) { totalItems } }"}' | tee shop.json
+                  grep -q '"totalItems":54' shop.json
+                  curl -sf http://localhost:3000/dashboard/__status | grep -q '"hasBuiltFiles":true'
