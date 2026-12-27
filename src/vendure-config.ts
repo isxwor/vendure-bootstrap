@@ -27,15 +27,6 @@ export const config: VendureConfig = {
         adminApiPath: 'admin-api',
         shopApiPath: 'shop-api',
         trustProxy: IS_DEV ? false : 1,
-        // The following options are useful in development mode,
-        // but are best turned off for production for security
-        // reasons.
-        ...(IS_DEV
-            ? {
-                  adminApiDebug: true,
-                  shopApiDebug: true,
-              }
-            : {}),
     },
     authOptions: {
         tokenMethod: ['bearer', 'cookie'],
@@ -127,6 +118,8 @@ export const config: VendureConfig = {
                 verifyEmailAddressUrl: process.env.VERIFY_EMAIL_URL,
                 passwordResetUrl: process.env.PASSWORD_RESET_URL,
                 changeEmailAddressUrl: process.env.CHANGE_EMAIL_URL,
+                adminPasswordResetUrl: process.env.ADMIN_PASSWORD_RESET_URL,
+                adminInviteUrl: process.env.ADMIN_INVITE_URL,
             },
         }),
         GraphiqlPlugin.init(),
