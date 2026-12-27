@@ -22,6 +22,19 @@ const IS_ASSET_LOCAL = process.env.ASSET_ENV === 'local';
 const serverPort = +String(process.env.PORT) || 3000;
 
 /**
+ * The project root, whether this file runs from `src` (ts-node) or from `dist/src` (compiled).
+ */
+function resolveProjectRoot(): string {
+    const parentDir = path.join(__dirname, '..');
+    if (path.basename(parentDir) === 'dist') {
+        return path.join(parentDir, '..');
+    }
+    return parentDir;
+}
+
+const PROJECT_ROOT = resolveProjectRoot();
+
+/**
  * Browser origins allowed to make credentialed requests to the Shop and Admin APIs.
  * Dev reflects any origin; otherwise only the comma-separated CORS_ORIGINS are allowed.
  */
@@ -80,7 +93,7 @@ export const config: VendureConfig = {
     plugins: [
         AssetServerPlugin.init({
             route: 'assets',
-            assetUploadDir: path.join(__dirname, '../static/assets'),
+            assetUploadDir: path.join(PROJECT_ROOT, 'static/assets'),
             namingStrategy: new DefaultAssetNamingStrategy(),
             ...(IS_ASSET_LOCAL
                 ? {}
@@ -105,7 +118,7 @@ export const config: VendureConfig = {
         }),
         DashboardPlugin.init({
             route: 'dashboard',
-            appDir: IS_DEV ? path.join(__dirname, '../dist/dashboard') : path.join(__dirname, '../dashboard'),
+            appDir: path.join(PROJECT_ROOT, 'dist/dashboard'),
         }),
         DefaultSchedulerPlugin.init(),
         DefaultJobQueuePlugin.init({ useDatabaseForBuffer: true }),
@@ -114,7 +127,7 @@ export const config: VendureConfig = {
             ...(IS_EMAIL_DEV
                 ? {
                       devMode: true,
-                      outputPath: path.join(__dirname, '../static/email/test-emails'),
+                      outputPath: path.join(PROJECT_ROOT, 'static/email/test-emails'),
                       route: 'mailbox',
                   }
                 : {
@@ -131,7 +144,7 @@ export const config: VendureConfig = {
                       },
                   }),
             handlers: defaultEmailHandlers,
-            templateLoader: new FileBasedTemplateLoader(path.join(__dirname, '../static/email/templates')),
+            templateLoader: new FileBasedTemplateLoader(path.join(PROJECT_ROOT, 'static/email/templates')),
             globalTemplateVars: {
                 fromAddress: process.env.SMTP_FROM_EMAIL,
                 verifyEmailAddressUrl: process.env.VERIFY_EMAIL_URL,
