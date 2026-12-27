@@ -1,4 +1,5 @@
 import {MigrationInterface, QueryRunner} from "typeorm";
+import { migrateAssetTranslationData, migrateProductOptionGroupData } from "@vendure/core";
 
 export class V361778352335513 implements MigrationInterface {
 
@@ -22,7 +23,9 @@ export class V361778352335513 implements MigrationInterface {
         await queryRunner.query(`CREATE TABLE "api_key_channels_channel" ("apiKeyId" integer NOT NULL, "channelId" integer NOT NULL, CONSTRAINT "PK_acb0650ccd9b2df593d1b4f1c52" PRIMARY KEY ("apiKeyId", "channelId"))`, undefined);
         await queryRunner.query(`CREATE INDEX "IDX_460b1afc096014ca2dc5a5f5aa" ON "api_key_channels_channel" ("apiKeyId") `, undefined);
         await queryRunner.query(`CREATE INDEX "IDX_d37be6b22047f56ea87bea795b" ON "api_key_channels_channel" ("channelId") `, undefined);
+        await migrateProductOptionGroupData(queryRunner);
         await queryRunner.query(`ALTER TABLE "product_option_group" DROP COLUMN "productId"`, undefined);
+        await migrateAssetTranslationData(queryRunner);
         await queryRunner.query(`ALTER TABLE "asset" DROP COLUMN "name"`, undefined);
         await queryRunner.query(`ALTER TABLE "administrator" DROP CONSTRAINT "UQ_154f5c538b1576ccc277b1ed631"`, undefined);
         await queryRunner.query(`ALTER TABLE "asset_translation" ADD CONSTRAINT "FK_4eed4464adef51f53e1c7d80212" FOREIGN KEY ("baseId") REFERENCES "asset"("id") ON DELETE CASCADE ON UPDATE NO ACTION`, undefined);
