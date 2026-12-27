@@ -34,13 +34,17 @@
         "@commitlint/cli": "^21.3.0",
         "@commitlint/config-conventional": "^21.3.0",
         "@graphql-codegen/cli": "^8.0.0",
+        "@types/node": "^24.19.5",
         "@vendure/cli": "3.9.0",
+        "commander": "^15.1.0",
         "concurrently": "^10.1.0",
         "husky": "^9.1.7",
         "lint-staged": "^17.7.1",
         "prettier": "^3.10.3",
+        "ts-node": "^10.9.2",
         "ts-node-dev": "^2.0.0",
-        "typescript": "5.9.3"
+        "typescript": "5.9.3",
+        "vite": "^7.3.1"
     },
     "lint-staged": {
         "**/*": [
